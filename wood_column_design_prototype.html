@@ -1161,7 +1161,12 @@ document
 // 地震用重量計算ボタン
 document
     .getElementById("earthquakeWeightCalcBtn")
-    .addEventListener("click", calcW0);
+    .addEventListener("click", () => {
+        
+        calcW0();
+        calcWi()
+    
+    });
     
 // 断面諸定数の演算 
 function calculate(){
@@ -2280,6 +2285,53 @@ function calcW0(){
 
     });
     
+}
+
+// 各階の地震用重量Wiの計算
+function calcWi(){
+
+    const floorSections = {
+        3: ["rc3", "wou3", "wiu3", "gw3"],
+        2: ["rc2", "fc3", "wod3", "wid3",
+            "gw2", "wou2", "wiu2"],
+        1: ["rc1", "fc2", "wod2", "wid2",
+            "gw1", "wou1", "wiu1"]
+    };
+
+
+    let sigmaWi = 0;
+
+    const floors = [3, 2, 1]
+
+    floors.forEach(floor => {
+
+        let Wi = 0;
+
+        floorSections[floor].forEach(section => {
+
+            const w0 = Number(
+                document.getElementById(
+                    `w0${section}`
+                ).value
+            );
+
+            Wi += w0;
+
+        });
+
+        document.getElementById(
+            `W${floor}`
+        ).value = Wi;
+
+        // 累積重量の計算
+        sigmaWi += Wi;
+
+        document.getElementById(
+            `sigmaW${floor}`
+        ).value = sigmaWi;
+        
+    });
+
 }
 
 //イベント登録
